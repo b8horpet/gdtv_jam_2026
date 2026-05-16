@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://djx2w8rsqosqv"]
+
+[ext_resource type="Script" uid="uid://dqfyn16waosj2" path="res://src/tetris_tile.gd" id="1_y3inf"]
+
+[node name="TetrisTile" type="Node2D" unique_id=327826010]
+script = ExtResource("1_y3inf")
