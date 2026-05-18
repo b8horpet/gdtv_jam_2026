@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://deyrept4u5ulo"]
+
+[ext_resource type="Script" uid="uid://b1ibvqmypmfn" path="res://src/play_field.gd" id="1_1mvxd"]
+[ext_resource type="Texture2D" uid="uid://cm5tt8xb4v1rs" path="res://assets/playfield_background.png" id="1_13lo4"]
+
+[node name="PlayField" type="Node2D" unique_id=2047218872]
+script = ExtResource("1_1mvxd")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=705332708]
+texture = ExtResource("1_13lo4")
