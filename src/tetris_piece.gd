@@ -33,10 +33,10 @@ var tiles : Dictionary[Vector2i, TetrisTile] = {}
 var SHAPES : Array[TetrisShape] = [
 	TetrisShape.new(DIR.RIGHT, DIR.RIGHT, DIR.RIGHT), # I
 	TetrisShape.new(DIR.RIGHT, DIR.RIGHT, DIR.UP), # L
-	TetrisShape.new(DIR.RIGHT, DIR.RIGHT, DIR.DOWN), # J
+	TetrisShape.new(DIR.DOWN, DIR.RIGHT, DIR.RIGHT), # J
 	TetrisShape.new(DIR.RIGHT, DIR.UP, DIR.RIGHT), # S
 	TetrisShape.new(DIR.RIGHT, DIR.DOWN, DIR.RIGHT), # Z
-	TetrisShape.new(DIR.RIGHT, DIR.RIGHT, DIR.LEFT+DIR.DOWN), # T
+	TetrisShape.new(DIR.RIGHT, DIR.RIGHT, DIR.LEFT+DIR.UP), # T
 	TetrisShape.new(DIR.RIGHT, DIR.DOWN, DIR.LEFT), # O
 ]
 const SHAPE_NAMES_DEBUG : Array[String] = [

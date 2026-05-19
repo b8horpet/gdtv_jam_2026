@@ -8,3 +8,4 @@ script = ExtResource("1_y3inf")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=2012790925]
 texture = ExtResource("2_sgr7u")
+centered = false
