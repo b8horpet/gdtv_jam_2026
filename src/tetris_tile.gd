@@ -10,7 +10,11 @@ func _init() -> void:
 	var dummy := Vector2(1,0) # x
 
 func rotate_cw() -> void:
-	pass
+	self.rotate_dir(Common.ROT.CW)
 
 func rotate_ccw() -> void:
+	self.rotate_dir(Common.ROT.CCW)
+
+func rotate_dir(dir: Common.ROT) -> void:
+	# TODO
 	pass
