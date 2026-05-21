@@ -15,6 +15,7 @@ class DIR:
 
 class TetrisShape:
 	var tiles : Array[Vector2i]
+	var rot_point: Vector2
 	func _init(
 			d1: Vector2i,
 			d2: Vector2i,
@@ -28,6 +29,7 @@ class TetrisShape:
 		var s2:=s1+d2
 		var s3:=s2+d3
 		tiles=[s0,s1,s2,s3]
+		self.rot_point = Vector2()
 
 var tiles : Dictionary[Vector2i, TetrisTile] = {}
 var SHAPES : Array[TetrisShape] = [
@@ -57,13 +59,30 @@ func _init(shape: String) -> void:
 	assert(shape in SHAPE_INDICES)
 	var shapeIdx := SHAPE_INDICES[shape]
 	assert(shapeIdx >= 0 and shapeIdx < SHAPES.size())
-	print_debug("TetrisPiece ", SHAPE_NAMES_DEBUG[shapeIdx], " init")
+	print_debug("TetrisPiece ", shape, " init")
 	var s = SHAPES[shapeIdx].tiles
 	for t in s:
-		print_debug(t)
 		var tile:=tile_scene.instantiate()
 		self.tiles[t]=tile
-		tile.position=t*40
 		self.add_child(tile)
+		set_tile_pos(t)
 	assert(tiles.size() == 4)
-	
+
+func set_tile_pos(t: Vector2i) -> void:
+	assert(t in self.tiles)
+	self.tiles[t].position=t*40
+
+func fix_tiles() -> void:
+	for t in self.tiles:
+		set_tile_pos(t)
+
+func rotate_cw() -> void:
+	var new_tiles : Dictionary[Vector2i, TetrisTile]= {}
+	for t in self.tiles:
+		var tr=Common.rotate_v2i_cw(t)
+		new_tiles[tr] = self.tiles[t]
+	self.tiles=new_tiles
+	self.fix_tiles()
+
+func rotate_ccw() -> void:
+	pass

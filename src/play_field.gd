@@ -10,7 +10,7 @@ const TOPLEFT := Vector2(WIDTH,HEIGHT) * (-TILESIZE/2)
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	spawn_row=20
+	spawn_row=15
 	pass # Replace with function body.
 
 
@@ -20,7 +20,7 @@ func _process(delta: float) -> void:
 
 func add_piece(piece: TetrisPiece) -> void:
 	piece.position=rowcol2pos(3, spawn_row)
-	spawn_row-=3
+	#spawn_row-=3
 	self.add_child(piece)
 
 static func rowcol2pos(col: int, row: int) -> Vector2:
