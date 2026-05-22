@@ -1,7 +1,7 @@
 class_name PlayField
 extends Node2D
 
-var spawn_row := 22
+var spawn_row := 21
 const TILESIZE := 40
 const WIDTH := 10
 const HEIGHT := 20
@@ -9,11 +9,15 @@ const TOPLEFT := Vector2(WIDTH,HEIGHT) * (-TILESIZE/2)
 
 var descent_speed := 0.2
 var descent_time := descent_speed
+var input_speed := 0.05
+var input_time := input_speed
 var grid : Dictionary[Vector2i, TetrisTile]
 var piece : TetrisPiece
 const DOWNSTEP := Vector2(0,TILESIZE)
 const RIGHTSTEP := Vector2(TILESIZE,0)
 const LEFTSTEP := Vector2(-TILESIZE,0)
+
+var current_actions : Dictionary[KeyMap.Action, int] = {}
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -22,11 +26,28 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	var r = [-1,0,1].pick_random()
-	if r > 0:
-		try_movement([-1,1].pick_random())
-	elif r < 0:
-		try_rotation([Common.ROT.CW, Common.ROT.CCW].pick_random())
+	if input_time > 0:
+		input_time-=delta
+	if input_time <= 0:
+		if not current_actions.is_empty():
+			input_time=input_speed
+		var move_x: int = 0
+		var rot_ccw: int = 0
+		for act in current_actions:
+			match act:
+				KeyMap.Action.MoveLeft:
+					move_x-=1
+				KeyMap.Action.MoveRight:
+					move_x+=1
+				KeyMap.Action.RotateCW:
+					rot_ccw-=1
+				KeyMap.Action.RotateCCW:
+					rot_ccw+=1
+		#current_actions={}
+		if move_x != 0:
+			try_movement(move_x)
+		if rot_ccw != 0:
+			try_rotation(rot_ccw as Common.ROT)
 	descent_time -= delta
 	if descent_time <= 0:
 		descent_time += descent_speed
@@ -52,7 +73,7 @@ func try_rotation(dir: Common.ROT) -> bool:
 		return false
 	var shape := piece.get_shape()
 	var pos := pos2grid(piece.position)
-	var offset := Vector2i(0,0)
+	var offset := Vector2i(0,0) # todo wallkick table!
 	shape.rotate_dir(dir)
 	if not shape_collides(shape, pos+offset):
 		piece.rotate_dir(dir)
@@ -77,14 +98,6 @@ func piece_collides(p: TetrisPiece, offset: Vector2i = Vector2i()) -> bool:
 		return false
 	var piece_offset := pos2grid(p.position) + offset
 	return shape_collides(piece.get_shape(), piece_offset)
-	#for t in p.tiles:
-		#var tg:=tileflip(t)+piece_offset
-		##todo check grid overlap
-		#if tg in grid:
-			#return true
-		#if tg.y <= 0:
-			#return true
-	#return false
 
 func shape_collides(shape: TetrisPiece.TetrisShape, offset: Vector2i) -> bool:
 	for t in shape.tiles:
@@ -93,9 +106,9 @@ func shape_collides(shape: TetrisPiece.TetrisShape, offset: Vector2i) -> bool:
 		if tg in grid:
 			return true
 		# colliding with floor
-		if tg.y <= 0:
+		if tg.y < 0:
 			return true
-		if tg.x <= 0 or tg.x >= WIDTH:
+		if tg.x < 0 or tg.x >= WIDTH:
 			return true
 	return false
 
@@ -103,12 +116,12 @@ static func tileflip(tilepos: Vector2i) -> Vector2i:
 	return Vector2i(tilepos.x,-tilepos.y)
 
 static func grid2pos(gridpos: Vector2i) -> Vector2:
-	return TOPLEFT+Vector2(gridpos.x,HEIGHT-gridpos.y)*TILESIZE
+	return TOPLEFT+Vector2(gridpos.x,HEIGHT-1-gridpos.y)*TILESIZE
 
 static func pos2grid(pos: Vector2) -> Vector2i:
 	var p = (pos - TOPLEFT) / TILESIZE
 	assert(p.is_equal_approx(p.floor()))
-	return Vector2i(p.x, HEIGHT-p.y)
+	return Vector2i(p.x, HEIGHT-1-p.y)
 
 func eat_piece() -> void:
 	print_debug("eat piece")
@@ -127,6 +140,64 @@ func eat_piece() -> void:
 		self.grid[tg]=tile
 		self.add_child(tile)
 	piece=null
+	check_elimination()
 	piece_eaten.emit()
 
+func check_elimination() -> bool:
+	if check_path_elimination():
+		return true
+	if check_row_elimination():
+		return true
+	return false
+
+func check_path_elimination() -> bool:
+	return false
+	#path_eliminated.emit() # TODO add params?
+
+func check_row_elimination() -> bool:
+	var elim_rows : Array[int] = []
+	for row in range(HEIGHT):
+		var full := true
+		for col in range(WIDTH):
+			if Vector2i(col,row) not in grid:
+				full=false
+				break
+		if full:
+			elim_rows.append(row)
+	if elim_rows.is_empty():
+		return false
+	var elims : Dictionary[int,Array] = {}
+	for row in elim_rows:
+		elims[row]=[]
+		for col in range(WIDTH):
+			elims[row].append(col)
+	remove_elim_and_fixup(elims)
+	row_eliminated.emit(elim_rows)
+	return true
+
+func remove_elim_and_fixup(elim: Dictionary[int, Array]) -> void:
+	var rs = elim.keys()
+	rs.sort()
+	rs.reverse()
+	for r in rs:
+		var cs = elim[r].duplicate()
+		cs.sort()
+		for c in cs:
+			pass
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey:
+		var key := (event as InputEventKey).physical_keycode
+		print_debug(key)
+		if key in KEYMAP.key2action:
+			var act := KEYMAP.key2action[key]
+			if event.is_pressed():
+				current_actions[act]=1
+			else:
+				current_actions.erase(act)
+
+
 signal piece_eaten
+signal row_eliminated
+signal path_eliminated
