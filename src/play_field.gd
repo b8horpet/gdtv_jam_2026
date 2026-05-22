@@ -15,7 +15,6 @@ const DOWNSTEP = Vector2(0,TILESIZE)
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	spawn_row=15
 	grid = {}
 	piece = null
 
@@ -35,21 +34,22 @@ func add_piece(_piece: TetrisPiece) -> void:
 func movedown_piece() -> void:
 	if piece == null:
 		return
-	if self.piece_collides(piece):
+	if self.piece_collides(piece, Vector2i(0,-1)):
 		#todo get tiles from piece and add to the grid
 		eat_piece()
 	else:
 		piece.position += DOWNSTEP
 
-func piece_collides(p: TetrisPiece) -> bool:
+func piece_collides(p: TetrisPiece, offset: Vector2i = Vector2i()) -> bool:
 	if p == null:
 		return false
-	var piece_offset := pos2grid(p.position)
-	#print_debug(piece_offset)
-	#todo check grid overlap
+	var piece_offset := pos2grid(p.position) + offset
 	for t in p.tiles:
-		var tg:=tileflip(t)
-		if (tg+piece_offset).y == 1:
+		var tg:=tileflip(t)+piece_offset
+		#todo check grid overlap
+		if tg in grid:
+			return true
+		if tg.y <= 0:
 			return true
 	return false
 
