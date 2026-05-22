@@ -6,12 +6,13 @@ const tile_scene := preload("res://src/tetris_tile.tscn")
 class TetrisShape:
 	var tiles : Array[Vector2i]
 	var rot_point: Vector2
-	func _init(
+	static func from_dirs(
 			d1: Vector2i,
 			d2: Vector2i,
 			d3: Vector2i,
 			center: Vector2,
-		) -> void:
+		) -> TetrisShape:
+		var shape = TetrisShape.new()
 		#assert(DIR.valid(d1))
 		#assert(DIR.valid(d2))
 		#assert(DIR.valid(d3))
@@ -19,19 +20,34 @@ class TetrisShape:
 		var s1:=s0+d1
 		var s2:=s1+d2
 		var s3:=s2+d3
-		tiles=[s0,s1,s2,s3]
-		self.rot_point = center
+		shape.tiles = [s0,s1,s2,s3] as Array[Vector2i]
+		shape.rot_point = center
+		return shape
+	func rotate_dir(dir: Common.ROT) -> void:
+		var new_tiles : Array[Vector2i] = []
+		var new_rot_point := Common.rotate_v2(rot_point,dir)
+		var shift : Vector2 = self.rot_point-new_rot_point
+		assert(shift.is_equal_approx(shift.floor()))
+		var shift_i := Vector2i(shift.x, shift.y)
+		for t in self.tiles:
+			var tr := Common.rotate_v2i(t, dir)+shift_i
+			new_tiles.append(tr)
+		self.tiles=new_tiles
+
 
 var tiles : Dictionary[Vector2i, TetrisTile] = {}
-var SHAPES : Array[TetrisShape] = [
-	TetrisShape.new(Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2(1.5, 0.5)), # I
-	TetrisShape.new(Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.UP, Vector2(1,0)), # L
-	TetrisShape.new(Vector2i.DOWN, Vector2i.RIGHT, Vector2i.RIGHT, Vector2(1,1)), # J
-	TetrisShape.new(Vector2i.RIGHT, Vector2i.UP, Vector2i.RIGHT, Vector2(1,0)), # S
-	TetrisShape.new(Vector2i.RIGHT, Vector2i.DOWN, Vector2i.RIGHT, Vector2(1,1)), # Z
-	TetrisShape.new(Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.LEFT+Vector2i.UP, Vector2(1,0)), # T
-	TetrisShape.new(Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2(0.5, 0.5)), # O
+var rot_point : Vector2
+
+static var SHAPES : Array[TetrisShape] = [
+	TetrisShape.from_dirs(Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2(1.5, 0.5)), # I
+	TetrisShape.from_dirs(Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.UP, Vector2(1,0)), # L
+	TetrisShape.from_dirs(Vector2i.DOWN, Vector2i.RIGHT, Vector2i.RIGHT, Vector2(1,1)), # J
+	TetrisShape.from_dirs(Vector2i.RIGHT, Vector2i.UP, Vector2i.RIGHT, Vector2(1,0)), # S
+	TetrisShape.from_dirs(Vector2i.RIGHT, Vector2i.DOWN, Vector2i.RIGHT, Vector2(1,1)), # Z
+	TetrisShape.from_dirs(Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.LEFT+Vector2i.UP, Vector2(1,0)), # T
+	TetrisShape.from_dirs(Vector2i.RIGHT, Vector2i.DOWN, Vector2i.LEFT, Vector2(0.5, 0.5)), # O
 ]
+
 const SHAPE_NAMES_DEBUG : Array[String] = [
 	'I', 'L', 'J', 'S', 'Z', 'T', 'O',
 ]
@@ -46,20 +62,21 @@ const SHAPE_INDICES : Dictionary[String, int] = {
 	'O': 6,
 }
 
-var rot_point : Vector2
-
-func _init(shape: String) -> void:
-	assert(shape in SHAPE_INDICES)
-	var shapeIdx := SHAPE_INDICES[shape]
+static func from_letter(letter: String) -> TetrisPiece:
+	assert(letter in SHAPE_INDICES)
+	var shapeIdx := SHAPE_INDICES[letter]
 	assert(shapeIdx >= 0 and shapeIdx < SHAPES.size())
-	print_debug("TetrisPiece ", shape, " init")
-	var s = SHAPES[shapeIdx]
-	for t in s.tiles:
+	print_debug("TetrisPiece ", letter, " init")
+	var shape = SHAPES[shapeIdx]
+	return TetrisPiece.new(shape)
+
+func _init(shape: TetrisShape) -> void:
+	for t in shape.tiles:
 		var tile:=tile_scene.instantiate()
 		self.tiles[t]=tile
 		self.add_child(tile)
 		set_tile_pos(t)
-	self.rot_point = s.rot_point
+	self.rot_point = shape.rot_point
 	assert(tiles.size() == 4)
 
 func set_tile_pos(t: Vector2i) -> void:
@@ -87,3 +104,12 @@ func rotate_dir(dir: Common.ROT) -> void:
 		new_tiles[tr] = self.tiles[t]
 	self.tiles=new_tiles
 	self.fix_tiles()
+
+func get_shape() -> TetrisShape:
+	var shape = TetrisShape.new()
+	shape.tiles=tiles.keys()
+	shape.rot_point=self.rot_point
+	return shape
+
+func move_grid(shift: Vector2) -> void:
+	self.position+=shift

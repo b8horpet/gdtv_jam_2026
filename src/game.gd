@@ -12,7 +12,7 @@ func _process(delta: float) -> void:
 	pass
 
 func _on_piece_eaten() -> void:
-	var piece = TetrisPiece.new(TetrisPiece.SHAPE_INDICES.keys().pick_random())
+	var piece = TetrisPiece.from_letter(TetrisPiece.SHAPE_INDICES.keys().pick_random())
 	piece.rotate_ccw()
 	piece.rotate_ccw()
 	$PlayField.add_piece(piece)
