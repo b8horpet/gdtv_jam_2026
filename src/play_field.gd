@@ -63,7 +63,6 @@ func movedown_piece() -> void:
 	if piece == null:
 		return
 	if self.piece_collides(piece, Vector2i(0,-1)):
-		#todo get tiles from piece and add to the grid
 		eat_piece()
 	else:
 		piece.position += DOWNSTEP
@@ -122,22 +121,35 @@ static func pos2grid(pos: Vector2) -> Vector2i:
 
 func eat_piece() -> void:
 	print_debug("eat piece")
-	if piece == null:
-		return
+	assert(piece != null)
 	self.remove_child(piece)
 	var piece_offset := pos2grid(piece.position)
 	print_debug(piece.position,piece_offset)
+	var max_h := 0 
 	for t in piece.tiles:
 		var tg := TetrisTile.tileflip(t) + piece_offset
+		max_h = maxi(max_h, tg.y)
 		assert(tg not in self.grid)
 		var tile := piece.tiles[t]
 		piece.remove_child(tile)
 		tile.position = grid2pos(tg)
 		print_debug(t, tg, tile.position)
 		self.grid[tg]=tile
+		var probe_dir := Vector2i.RIGHT
+		for i in range(4):
+			probe_dir = Common.rotated_v2i(probe_dir, Common.ROT.CCW)
+			var probe_t := tg + probe_dir
+			if probe_t in grid:
+				var probe_tile := grid[probe_t]
+				#TODO link only if there is a possible connection
 		self.add_child(tile)
 	piece=null
 	check_elimination()
+	print(max_h)
+	if max_h >= HEIGHT-1:
+		#TODO check if it is still above after elim!
+		game_lost.emit()
+		return
 	piece_eaten.emit()
 
 func check_elimination() -> bool:
@@ -214,3 +226,4 @@ func _input(event: InputEvent) -> void:
 signal piece_eaten
 signal row_eliminated
 signal path_eliminated
+signal game_lost

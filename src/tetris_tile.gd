@@ -20,15 +20,25 @@ func rotate_dir(dir: Common.ROT) -> void:
 		new_connections[nc]=conn
 	connections=new_connections
 
-func link_tile(other: TetrisTile) -> void:
+func add_empty_conn(dir: Vector2i) -> void:
+	assert(dir.length_squared() == 1)
+	dir = tileflip(dir)
+	assert(dir not in connections)
+	var cs: Connection = conn_scene.instantiate()
+	cs.setup(self, dir)
+	connections[dir]=cs
+	(cs.get_node("img") as Sprite2D).self_modulate=Color.DARK_GRAY
+	$conns.add_child(cs)
+
+func create_link_tile(other: TetrisTile) -> void:
 	var ps := self.position
 	var po := other.position
 	var diff := (po-ps)/TILE_SIZE
 	assert(diff.is_equal_approx(diff.floor()))
 	var diff_i : Vector2i = tileflip(diff as Vector2i)
-	#assert(diff_i.length_squared() == 1)
-	if diff_i.length_squared() != 1:
-		return
+	assert(diff_i.length_squared() == 1)
+	#if diff_i.length_squared() != 1:
+	#	return
 	var cs : Connection = null
 	if diff_i in connections:
 		cs = connections[diff_i]
@@ -42,19 +52,12 @@ func link_tile(other: TetrisTile) -> void:
 		cs = conn_scene.instantiate()
 		cs.setup(self, diff_i)
 		connections[diff_i] = cs
-		other.link_tile(self)
+		other.create_link_tile(self)
 		cs.link=other.connections[-diff_i]
 		$conns.add_child(cs)
 
-func add_empty_conn(dir: Vector2i) -> void:
-	assert(dir.length_squared() == 1)
-	dir = tileflip(dir)
-	assert(dir not in connections)
-	var cs: Connection = conn_scene.instantiate()
-	cs.setup(self, dir)
-	connections[dir]=cs
-	(cs.get_node("img") as Sprite2D).self_modulate=Color.DARK_GRAY
-	$conns.add_child(cs)
+func link_tile(other: TetrisTile) -> void:
+	pass
 
 static func tileflip(tilepos: Vector2i) -> Vector2i:
 	return Vector2i(tilepos.x,-tilepos.y)

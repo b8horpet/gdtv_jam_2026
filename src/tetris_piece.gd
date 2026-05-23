@@ -90,7 +90,7 @@ func _init(shape: TetrisShape, color: Color = Color.WHITE) -> void:
 		tile.debug_id = t
 		set_tile_pos(t)
 		if GAMECFG.tile_connections_fromprev and prev_t != null:
-			tile.link_tile(prev_t)
+			tile.create_link_tile(prev_t)
 		self.add_child(tile)
 		prev_t = tile
 	self.rot_point = shape.rot_point
@@ -99,18 +99,18 @@ func _init(shape: TetrisShape, color: Color = Color.WHITE) -> void:
 		connect_piece_tiles()
 
 func connect_piece_tiles() -> void:
-	print_debug("connect_piece_tiles", tiles.keys())
+	#print_debug("connect_piece_tiles", tiles.keys())
 	for t in tiles:
 		var tile := tiles[t]
-		print_debug("tile: ", t)
+		#print_debug("tile: ", t)
 		var dir := Vector2i.RIGHT
 		var cnt := 0
 		for i in range(4):
 			dir = Common.rotated_v2i(dir, Common.ROT.CCW)
 			var tn := t+dir
 			if tn in tiles:
-				print_debug("link => ", tn)
-				tile.link_tile(tiles[tn])
+				#print_debug("link => ", tn)
+				tile.create_link_tile(tiles[tn])
 				cnt+=1
 		if cnt == 1:
 			for i in range(4):
