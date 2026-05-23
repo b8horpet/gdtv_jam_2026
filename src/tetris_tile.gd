@@ -18,8 +18,13 @@ func rotate_ccw() -> void:
 	self.rotate_dir(Common.ROT.CCW)
 
 func rotate_dir(dir: Common.ROT) -> void:
-	# TODO
-	pass
+	var new_connections : Dictionary[Vector2i, Connection] = {}
+	for c in connections:
+		var nc := Common.rotate_v2i(c, dir)
+		var conn = connections[c]
+		conn.rotate_dir(dir)
+		new_connections[nc]=conn
+	connections=new_connections
 
 func link_tile(other: TetrisTile) -> void:
 	var ps := self.position

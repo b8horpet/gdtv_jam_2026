@@ -119,7 +119,9 @@ func rotate_dir(dir: Common.ROT) -> void:
 	var shift_i := Vector2i(shift.x, shift.y)
 	for t in self.tiles:
 		var tr := Common.rotate_v2i(t, dir)+shift_i
-		new_tiles[tr] = self.tiles[t]
+		var tile := self.tiles[t]
+		new_tiles[tr] = tile
+		tile.rotate_dir(dir)
 	self.tiles=new_tiles
 	self.fix_tiles()
 

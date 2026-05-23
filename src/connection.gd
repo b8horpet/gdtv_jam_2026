@@ -4,6 +4,7 @@ extends Node2D
 var parent: TetrisTile
 var link: Connection = null
 var dir: Vector2i
+var charge := 0
 
 func setup(p: TetrisTile, d: Vector2i = Vector2i.RIGHT) -> void:
 	self.parent=p
@@ -12,5 +13,6 @@ func setup(p: TetrisTile, d: Vector2i = Vector2i.RIGHT) -> void:
 	#print_debug(self.parent.debug_id, ": ", self.dir, ", ", rot)
 	($img as Sprite2D).rotation = rot
 
-func rotate_dir(dir: Common.ROT) -> void:
-	pass
+func rotate_dir(rot: Common.ROT) -> void:
+	Common.rotate_v2i(self.dir, rot)
+	($img as Sprite2D).rotate(-rot*PI/2)
