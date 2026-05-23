@@ -26,13 +26,13 @@ class TetrisShape:
 		return shape
 	func rotate_dir(dir: Common.ROT) -> void:
 		var new_tiles : Array[Vector2i] = []
-		var new_rot_point := Common.rotate_v2(rot_point,dir)
+		var new_rot_point := Common.rotated_v2(rot_point,dir)
 		var shift : Vector2 = self.rot_point-new_rot_point
 		assert(shift.is_equal_approx(shift.floor()))
-		var shift_i := Vector2i(shift.x, shift.y)
+		var shift_i := shift as Vector2i
 		for t in self.tiles:
-			var tr := Common.rotate_v2i(t, dir)+shift_i
-			new_tiles.append(tr)
+			var t_r := Common.rotated_v2i(t, dir)+shift_i
+			new_tiles.append(t_r)
 		self.tiles=new_tiles
 
 
@@ -89,12 +89,36 @@ func _init(shape: TetrisShape, color: Color = Color.WHITE) -> void:
 		self.tiles[t]=tile
 		tile.debug_id = t
 		set_tile_pos(t)
-		if prev_t != null:
+		if GAMECFG.tile_connections_fromprev and prev_t != null:
 			tile.link_tile(prev_t)
 		self.add_child(tile)
 		prev_t = tile
 	self.rot_point = shape.rot_point
 	assert(tiles.size() == 4)
+	if not GAMECFG.tile_connections_fromprev:
+		connect_piece_tiles()
+
+func connect_piece_tiles() -> void:
+	print_debug("connect_piece_tiles", tiles.keys())
+	for t in tiles:
+		var tile := tiles[t]
+		print_debug("tile: ", t)
+		var dir := Vector2i.RIGHT
+		var cnt := 0
+		for i in range(4):
+			dir = Common.rotated_v2i(dir, Common.ROT.CCW)
+			var tn := t+dir
+			if tn in tiles:
+				print_debug("link => ", tn)
+				tile.link_tile(tiles[tn])
+				cnt+=1
+		if cnt == 1:
+			for i in range(4):
+				dir = Common.rotated_v2i(dir, Common.ROT.CCW)
+				var tn := t+dir
+				if tn not in tiles:
+					tile.add_empty_conn(dir)
+
 
 func set_tile_pos(t: Vector2i) -> void:
 	assert(t in self.tiles)
@@ -105,22 +129,16 @@ func fix_tiles() -> void:
 	for t in self.tiles:
 		set_tile_pos(t)
 
-func rotate_cw() -> void:
-	self.rotate_dir(Common.ROT.CW)
-
-func rotate_ccw() -> void:
-	self.rotate_dir(Common.ROT.CCW)
-
 func rotate_dir(dir: Common.ROT) -> void:
 	var new_tiles : Dictionary[Vector2i, TetrisTile]= {}
-	var new_rot_point := Common.rotate_v2(rot_point,dir)
+	var new_rot_point := Common.rotated_v2(rot_point,dir)
 	var shift : Vector2 = self.rot_point-new_rot_point
 	assert(shift.is_equal_approx(shift.floor()))
-	var shift_i := Vector2i(shift.x, shift.y)
+	var shift_i := shift as Vector2i
 	for t in self.tiles:
-		var tr := Common.rotate_v2i(t, dir)+shift_i
+		var t_r := Common.rotated_v2i(t, dir)+shift_i
 		var tile := self.tiles[t]
-		new_tiles[tr] = tile
+		new_tiles[t_r] = tile
 		tile.rotate_dir(dir)
 	self.tiles=new_tiles
 	self.fix_tiles()

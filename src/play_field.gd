@@ -5,7 +5,7 @@ var spawn_row := 21
 const TILESIZE := 40
 const WIDTH := 10
 const HEIGHT := 20
-const TOPLEFT := Vector2(WIDTH,HEIGHT) * (-TILESIZE/2)
+const TOPLEFT := Vector2(WIDTH,HEIGHT) * (-TILESIZE/2.0)
 
 var descent_speed := 0.2
 var descent_time := descent_speed

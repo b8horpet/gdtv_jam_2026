@@ -23,8 +23,8 @@ enum ROT {
 	CW = -1,
 }
 
-static func rotate_v2i(v: Vector2i, dir: ROT) -> Vector2i:
+static func rotated_v2i(v: Vector2i, dir: ROT) -> Vector2i:
 	return Vector2i(dir*v.y,-dir*v.x)
 
-static func rotate_v2(v: Vector2, dir: ROT) -> Vector2:
+static func rotated_v2(v: Vector2, dir: ROT) -> Vector2:
 	return Vector2(dir*v.y,-dir*v.x)

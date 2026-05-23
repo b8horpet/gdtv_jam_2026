@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://cuqc6s8c2k0c5"]
+
+[ext_resource type="Script" uid="uid://c7mtw8va5d64q" path="res://src/source.gd" id="1_vpybd"]
+[ext_resource type="Script" uid="uid://dqfyn16waosj2" path="res://src/tetris_tile.gd" id="2_vpybd"]
+
+[node name="Source" type="Node2D" unique_id=1631947848]
+script = ExtResource("1_vpybd")
+
+[node name="background" type="Sprite2D" parent="." unique_id=856666486]
+
+[node name="tile" type="Node2D" parent="." unique_id=1029941047]
+script = ExtResource("2_vpybd")
+metadata/_custom_type_script = "uid://dqfyn16waosj2"

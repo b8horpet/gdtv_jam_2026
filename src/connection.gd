@@ -14,5 +14,5 @@ func setup(p: TetrisTile, d: Vector2i = Vector2i.RIGHT) -> void:
 	($img as Sprite2D).rotation = rot
 
 func rotate_dir(rot: Common.ROT) -> void:
-	Common.rotate_v2i(self.dir, rot)
+	self.dir=Common.rotated_v2i(self.dir, rot)
 	($img as Sprite2D).rotate(-rot*PI/2)
