@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://d1rfmtsgm65y"]
+
+[ext_resource type="Script" uid="uid://c1lcxphi8h0j5" path="res://src/connection.gd" id="1_glxpn"]
+[ext_resource type="Texture2D" uid="uid://d4atu0e3yclk1" path="res://assets/conn.png" id="2_qnsj0"]
+
+[node name="Connection" type="Node2D" unique_id=236041151]
+script = ExtResource("1_glxpn")
+
+[node name="img" type="Sprite2D" parent="." unique_id=1909689753]
+texture = ExtResource("2_qnsj0")

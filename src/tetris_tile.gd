@@ -1,13 +1,12 @@
 class_name TetrisTile
 extends Node2D
 
+const TILE_SIZE : int = 40
+const conn_scene := preload("res://src/connection.tscn")
 
-var connections : Dictionary[Vector2i, TetrisTile]= {}
+var debug_id = null
 
-
-func _init() -> void:
-	print_debug("TetrisTile init")
-	var dummy := Vector2(1,0) # x
+var connections : Dictionary[Vector2i, Connection] = {}
 
 func set_color(color: Color) -> void:
 	$background.self_modulate=color
@@ -21,3 +20,30 @@ func rotate_ccw() -> void:
 func rotate_dir(dir: Common.ROT) -> void:
 	# TODO
 	pass
+
+func link_tile(other: TetrisTile) -> void:
+	var ps := self.position
+	var po := other.position
+	var diff := (po-ps)/TILE_SIZE
+	assert(diff.is_equal_approx(diff.floor()))
+	var diff_i : Vector2i = tileflip(diff as Vector2i)
+	#assert()
+	if diff_i.length_squared() != 1:
+		return
+	var cs : Connection = null
+	if diff_i in connections:
+		cs = connections[diff_i]
+		assert(cs.dir == diff_i)
+		assert(cs.parent == self)
+		if cs.link != null:
+			assert(cs.link.parent == other)
+	else:
+		cs = conn_scene.instantiate()
+		cs.setup(self, diff_i)
+		connections[diff_i] = cs
+		other.link_tile(self)
+		cs.link=other.connections[-diff_i]
+		$conns.add_child(cs)
+
+static func tileflip(tilepos: Vector2i) -> Vector2i:
+	return Vector2i(tilepos.x,-tilepos.y)

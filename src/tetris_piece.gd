@@ -82,18 +82,24 @@ static func from_letter(letter: String) -> TetrisPiece:
 	return TetrisPiece.new(shape, COLOR_MAP[letter])
 
 func _init(shape: TetrisShape, color: Color = Color.WHITE) -> void:
+	var prev_t : TetrisTile = null
 	for t in shape.tiles:
-		var tile:=tile_scene.instantiate()
+		var tile : TetrisTile = tile_scene.instantiate()
 		tile.set_color(color)
 		self.tiles[t]=tile
-		self.add_child(tile)
+		tile.debug_id = t
 		set_tile_pos(t)
+		if prev_t != null:
+			tile.link_tile(prev_t)
+		self.add_child(tile)
+		prev_t = tile
 	self.rot_point = shape.rot_point
 	assert(tiles.size() == 4)
 
 func set_tile_pos(t: Vector2i) -> void:
 	assert(t in self.tiles)
-	self.tiles[t].position=t*40
+	#print_debug("set_tile_pos(", t, ") -> ", t*TetrisTile.TILE_SIZE)
+	self.tiles[t].position=t*TetrisTile.TILE_SIZE
 
 func fix_tiles() -> void:
 	for t in self.tiles:

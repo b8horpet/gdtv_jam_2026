@@ -9,3 +9,6 @@ script = ExtResource("1_y3inf")
 [node name="background" type="Sprite2D" parent="." unique_id=2012790925]
 texture = ExtResource("2_sgr7u")
 centered = false
+
+[node name="conns" type="Node2D" parent="." unique_id=375616889]
+position = Vector2(20, 20)

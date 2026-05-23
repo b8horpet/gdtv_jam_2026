@@ -101,7 +101,7 @@ func piece_collides(p: TetrisPiece, offset: Vector2i = Vector2i()) -> bool:
 
 func shape_collides(shape: TetrisPiece.TetrisShape, offset: Vector2i) -> bool:
 	for t in shape.tiles:
-		var tg:=tileflip(t)+offset
+		var tg:=TetrisTile.tileflip(t)+offset
 		# colliding with grid
 		if tg in grid:
 			return true
@@ -111,9 +111,6 @@ func shape_collides(shape: TetrisPiece.TetrisShape, offset: Vector2i) -> bool:
 		if tg.x < 0 or tg.x >= WIDTH:
 			return true
 	return false
-
-static func tileflip(tilepos: Vector2i) -> Vector2i:
-	return Vector2i(tilepos.x,-tilepos.y)
 
 static func grid2pos(gridpos: Vector2i) -> Vector2:
 	return TOPLEFT+Vector2(gridpos.x,HEIGHT-1-gridpos.y)*TILESIZE
@@ -131,7 +128,7 @@ func eat_piece() -> void:
 	var piece_offset := pos2grid(piece.position)
 	print_debug(piece.position,piece_offset)
 	for t in piece.tiles:
-		var tg := tileflip(t) + piece_offset
+		var tg := TetrisTile.tileflip(t) + piece_offset
 		assert(tg not in self.grid)
 		var tile := piece.tiles[t]
 		piece.remove_child(tile)
