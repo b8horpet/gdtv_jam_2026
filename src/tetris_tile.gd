@@ -9,6 +9,9 @@ func _init() -> void:
 	print_debug("TetrisTile init")
 	var dummy := Vector2(1,0) # x
 
+func set_color(color: Color) -> void:
+	$background.self_modulate=color
+
 func rotate_cw() -> void:
 	self.rotate_dir(Common.ROT.CW)
 

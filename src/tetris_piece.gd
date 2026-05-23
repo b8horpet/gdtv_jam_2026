@@ -6,6 +6,7 @@ const tile_scene := preload("res://src/tetris_tile.tscn")
 class TetrisShape:
 	var tiles : Array[Vector2i]
 	var rot_point: Vector2
+	var color: Color = Color.WHITE
 	static func from_dirs(
 			d1: Vector2i,
 			d2: Vector2i,
@@ -62,17 +63,28 @@ const SHAPE_INDICES : Dictionary[String, int] = {
 	'O': 6,
 }
 
+const COLOR_MAP : Dictionary[String, Color] = {
+	'I': Color.CYAN,
+	'L': Color.DARK_ORANGE,
+	'J': Color.MEDIUM_BLUE,
+	'S': Color.LAWN_GREEN,
+	'Z': Color.RED,
+	'T': Color.WEB_PURPLE,
+	'O': Color.YELLOW,
+}
+
 static func from_letter(letter: String) -> TetrisPiece:
 	assert(letter in SHAPE_INDICES)
 	var shapeIdx := SHAPE_INDICES[letter]
 	assert(shapeIdx >= 0 and shapeIdx < SHAPES.size())
 	print_debug("TetrisPiece ", letter, " init")
 	var shape = SHAPES[shapeIdx]
-	return TetrisPiece.new(shape)
+	return TetrisPiece.new(shape, COLOR_MAP[letter])
 
-func _init(shape: TetrisShape) -> void:
+func _init(shape: TetrisShape, color: Color = Color.WHITE) -> void:
 	for t in shape.tiles:
 		var tile:=tile_scene.instantiate()
+		tile.set_color(color)
 		self.tiles[t]=tile
 		self.add_child(tile)
 		set_tile_pos(t)

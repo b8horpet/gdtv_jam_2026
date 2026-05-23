@@ -6,6 +6,6 @@
 [node name="TetrisTile" type="Node2D" unique_id=327826010]
 script = ExtResource("1_y3inf")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2012790925]
+[node name="background" type="Sprite2D" parent="." unique_id=2012790925]
 texture = ExtResource("2_sgr7u")
 centered = false

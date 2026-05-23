@@ -180,11 +180,27 @@ func remove_elim_and_fixup(elim: Dictionary[int, Array]) -> void:
 	rs.sort()
 	rs.reverse()
 	for r in rs:
-		var cs = elim[r].duplicate()
+		var cs = elim[r]
 		cs.sort()
 		for c in cs:
-			pass
+			#grid[Vector2i(c,r)].get_node("background").self_modulate=Color.RED
+			var k := Vector2i(c,r)
+			grid[k].queue_free()
+			grid.erase(k)
+			shift_grid_down(k)
 
+
+func shift_grid_down(k: Vector2i) -> void:
+	assert(k not in grid)
+	for up in range(k.y+1,HEIGHT):
+		var kup := Vector2i(k.x,up)
+		var kcurr := Vector2i(k.x,up-1)
+		if kup in grid:
+			var t := grid[kup]
+			grid[kcurr]=t
+			grid.erase(kup)
+			t.position+=DOWNSTEP
+			
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
