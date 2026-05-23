@@ -115,6 +115,9 @@ func connect_piece_tiles() -> void:
 		if cnt == 1:
 			for i in range(4):
 				dir = Common.rotated_v2i(dir, Common.ROT.CCW)
+				#ONLY DEBUG!!!
+				#if dir != Vector2i.UP:
+				#	continue
 				var tn := t+dir
 				if tn not in tiles:
 					tile.add_empty_conn(dir)

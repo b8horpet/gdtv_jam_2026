@@ -14,6 +14,7 @@ func _process(delta: float) -> void:
 
 func _on_piece_eaten() -> void:
 	var piece = TetrisPiece.from_letter(TetrisPiece.SHAPE_INDICES.keys().pick_random())
+	#var piece = TetrisPiece.from_letter("L")
 	$PlayField.add_piece(piece)
 
 func _on_game_lost() -> void:

@@ -135,13 +135,29 @@ func eat_piece() -> void:
 		tile.position = grid2pos(tg)
 		print_debug(t, tg, tile.position)
 		self.grid[tg]=tile
+		print("check ", tg)
 		var probe_dir := Vector2i.RIGHT
 		for i in range(4):
 			probe_dir = Common.rotated_v2i(probe_dir, Common.ROT.CCW)
+			if probe_dir not in tile.connections:
+				print(probe_dir, " no conn")
+				continue
+			if tile.connections[probe_dir].link != null:
+				print(probe_dir, " already conn")
+				continue
 			var probe_t := tg + probe_dir
-			if probe_t in grid:
-				var probe_tile := grid[probe_t]
-				#TODO link only if there is a possible connection
+			if probe_t not in grid:
+				print(probe_dir, " no tile")
+				continue
+			var probe_tile := grid[probe_t]
+			#TODO link only if there is a possible connection
+			if -probe_dir not in probe_tile.connections:
+				print(probe_dir, " no rev conn")
+				continue
+			if probe_tile.connections[-probe_dir].link != null:
+				print(probe_dir, " already rev conn")
+				continue
+			tile.link_tile(probe_tile, probe_dir)
 		self.add_child(tile)
 	piece=null
 	check_elimination()

@@ -12,21 +12,24 @@ func set_color(color: Color) -> void:
 	$background.self_modulate=color
 
 func rotate_dir(dir: Common.ROT) -> void:
+	print("rotate tile ", debug_id)
 	var new_connections : Dictionary[Vector2i, Connection] = {}
 	for c in connections:
-		var nc := Common.rotated_v2i(c, dir)
+		var nc := Common.rotated_v2i(c, -dir)
+		print("rot ", "CCW" if dir == Common.ROT.CCW else "CW", " conn[", c, "] => ", nc)
 		var conn = connections[c]
 		conn.rotate_dir(dir)
+		assert(conn.dir == nc)
 		new_connections[nc]=conn
 	connections=new_connections
 
 func add_empty_conn(dir: Vector2i) -> void:
 	assert(dir.length_squared() == 1)
-	dir = tileflip(dir)
-	assert(dir not in connections)
+	var dir_f := tileflip(dir)
+	assert(dir_f not in connections)
 	var cs: Connection = conn_scene.instantiate()
-	cs.setup(self, dir)
-	connections[dir]=cs
+	cs.setup(self, dir_f)
+	connections[dir_f]=cs
 	(cs.get_node("img") as Sprite2D).self_modulate=Color.DARK_GRAY
 	$conns.add_child(cs)
 
@@ -56,8 +59,18 @@ func create_link_tile(other: TetrisTile) -> void:
 		cs.link=other.connections[-diff_i]
 		$conns.add_child(cs)
 
-func link_tile(other: TetrisTile) -> void:
-	pass
+func link_tile(other: TetrisTile, dir: Vector2i) -> void:
+	print_debug("link_tile: ", PlayField.pos2grid(self.position), " => ", PlayField.pos2grid(other.position), ", dir: ", dir)
+	assert(dir in connections)
+	assert(-dir in other.connections)
+	var c1 := connections[dir]
+	var c2 := other.connections[-dir]
+	assert(c1.link == null)
+	assert(c2.link == null)
+	c1.link=c2
+	c2.link=c1
+	for c in [c1,c2]:
+		(c.get_node("img") as Sprite2D).self_modulate=Color.WHITE
 
 static func tileflip(tilepos: Vector2i) -> Vector2i:
 	return Vector2i(tilepos.x,-tilepos.y)
