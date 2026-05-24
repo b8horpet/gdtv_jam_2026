@@ -20,7 +20,7 @@ func _process(delta: float) -> void:
 
 func _on_piece_eaten() -> void:
 	var piece = TetrisPiece.from_letter(TetrisPiece.SHAPE_INDICES.keys().pick_random())
-	#var piece = TetrisPiece.from_letter("L")
+	#var piece = TetrisPiece.from_letter("O")
 	playfield.add_piece(piece)
 
 func _on_sources_connected() -> void:
@@ -28,6 +28,7 @@ func _on_sources_connected() -> void:
 		var src : Source = src_scene.instantiate()
 		src.charge=i+1
 		playfield.add_source(src)
+	playfield.source_row+=1
 
 func _on_game_lost() -> void:
 	print("GAME LOST")

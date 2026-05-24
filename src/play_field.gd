@@ -104,7 +104,6 @@ func try_movement(dir_x: int) -> bool:
 		return true
 	return false
 
-
 func piece_collides(p: TetrisPiece, offset: Vector2i = Vector2i()) -> bool:
 	if p == null:
 		return false
@@ -151,7 +150,7 @@ func eat_piece() -> void:
 		fixup_tile_conns(tile, tg)
 		self.add_child(tile)
 	piece=null
-	if check_elimination():
+	while check_elimination():
 		var min_h := -1
 		for c in range(WIDTH):
 			for r in range(max_h,min_h,-1):
@@ -160,7 +159,6 @@ func eat_piece() -> void:
 					break
 		max_h=min_h
 		fixup_grid_conns()
-		pass
 	print("max_h=",max_h)
 	if max_h >= HEIGHT-1:
 		game_lost.emit()
@@ -176,11 +174,27 @@ func check_elimination() -> bool:
 	return elim
 
 func check_path_elimination() -> bool:
-	if propagate_charges():
-		# TODO add params?
-		path_eliminated.emit()
-		return true
-	return false
+	if not propagate_charges():
+		return false
+	var srcs := sources.keys()
+	assert(srcs.size() == 2)
+	var path := get_path_between(srcs[0], srcs[1])
+	var elims : Dictionary[int,Array] = {}
+	for p in path:
+		if p in sources:
+			var src := sources[p]
+			sources.erase(p)
+			grid.erase(p)
+			remove_child(src)
+			src.queue_free()
+			continue
+		if p.y not in elims:
+			elims[p.y]=[]
+		elims[p.y].append(p.x)
+	remove_elim_and_fixup(elims)
+	#TODO add params?
+	path_eliminated.emit()
+	return true
 
 func check_row_elimination() -> bool:
 	var elim_rows : Array[int] = []
@@ -232,11 +246,9 @@ func shift_grid_down(k: Vector2i) -> void:
 			t.position+=DOWNSTEP
 
 func fixup_grid_conns() -> void:
-	clear_charges(a)
+	clear_charges()
 	for tg in grid:
 		fixup_tile_conns(grid[tg], tg)
-	propagate_charges()
-
 
 func fixup_tile_conns(tile: TetrisTile, tg: Vector2i) -> void:
 	assert(tg in grid)
@@ -298,10 +310,10 @@ func propagate_charges() -> bool:
 			seen[k]=true
 			edge.erase(k)
 			var prop := curr.propagate_charge()
-			assert(prop != Connection.CHARGE.CLASH)
+			#assert(prop != Connection.CHARGE.CLASH)
 			if prop == Connection.CHARGE.CLASH:
-				#TODO: what if clash?
-				game_lost.emit()
+			#	#TODO: what if clash?
+			#	game_lost.emit()
 				return true
 			for dir in curr.get_active_connections():
 				var nk := k+dir
@@ -319,6 +331,24 @@ func clear_charges() -> void:
 		if t in sources:
 			continue
 		grid[t].set_charge(0,true)
+
+func get_path_between(src: Vector2i, target: Vector2i) -> Array[Vector2i]:
+	var idlut : Dictionary[Vector2i, int] = {}
+	var astar := AStar2D.new()
+	astar.reserve_space(grid.size())
+	var idx := 0
+	for t in grid:
+		idlut[t]=idx
+		astar.add_point(idx, t as Vector2)
+		idx+=1
+	for t in grid:
+		var conns := grid[t].get_active_connections()
+		for c in conns:
+			astar.connect_points(idlut[t], idlut[t+c])
+	var ret : Array[Vector2i] = []
+	for p in astar.get_point_path(idlut[src], idlut[target]):
+		ret.append(p as Vector2i)
+	return ret
 
 signal piece_eaten
 signal row_eliminated
