@@ -1,28 +1,41 @@
 class_name PlayField
 extends Node2D
 
-var spawn_row := 21
+# CONSTANTS
+const spawn_row := 21
 const TILESIZE := 40
 const WIDTH := 10
 const HEIGHT := 20
 const TOPLEFT := Vector2(WIDTH,HEIGHT) * (-TILESIZE/2.0)
-
-var descent_speed := 0.2
-var descent_time := descent_speed
-var input_speed := 0.05
-var input_time := input_speed
-var grid : Dictionary[Vector2i, TetrisTile]
-var piece : TetrisPiece
 const DOWNSTEP := Vector2(0,TILESIZE)
 const RIGHTSTEP := Vector2(TILESIZE,0)
 const LEFTSTEP := Vector2(-TILESIZE,0)
 
+# game speed
+var descent_speed := 0.2
+var descent_time := descent_speed
+var input_speed := 0.05
+var input_time := input_speed
+
+#game difficulty
+var source_row := 0
+
+# internal
+var grid : Dictionary[Vector2i, TetrisTile]
+var piece : TetrisPiece
+var sources : Dictionary[Vector2i,Source] = {}
+
+# input
 var current_actions : Dictionary[KeyMap.Action, int] = {}
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	grid = {}
 	piece = null
+	var imsize : Vector2 = $background.texture.get_size()
+	assert(imsize.x*2 == imsize.y)
+	$background.scale = Vector2.ONE * (400.0 / imsize.x)
+	$background.self_modulate=Color(Color.ROSY_BROWN.darkened(0.6), 0.7)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
@@ -163,8 +176,11 @@ func check_elimination() -> bool:
 	return elim
 
 func check_path_elimination() -> bool:
+	if propagate_charges():
+		# TODO add params?
+		path_eliminated.emit()
+		return true
 	return false
-	#path_eliminated.emit() # TODO add params?
 
 func check_row_elimination() -> bool:
 	var elim_rows : Array[int] = []
@@ -203,6 +219,7 @@ func remove_elim_and_fixup(elim: Dictionary[int, Array]) -> void:
 			t.queue_free()
 			grid.erase(k)
 			shift_grid_down(k)
+	propagate_charges()
 
 func shift_grid_down(k: Vector2i) -> void:
 	assert(k not in grid)
@@ -245,6 +262,7 @@ func fixup_tile_conns(tile: TetrisTile, tg: Vector2i) -> void:
 			continue
 		tile.link_tile(probe_tile, probe_dir)
 
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
 		var key := (event as InputEventKey).physical_keycode
@@ -255,6 +273,44 @@ func _input(event: InputEvent) -> void:
 				current_actions[act]=1
 			else:
 				current_actions.erase(act)
+
+func add_source(src: Source) -> void:
+	#TODO: add src.tile grid?
+	for x in [-1,WIDTH]:
+		var posi := Vector2i(x,source_row)
+		if posi not in sources:
+			sources[posi]=src
+			src.position=grid2pos(posi)
+			self.add_child(src)
+			grid[posi]=src.tile
+			propagate_charges()
+			return
+
+func propagate_charges() -> bool:
+	for s in sources:
+		var seen : Dictionary[Vector2i,bool] = {}
+		var edge : Dictionary[Vector2i,TetrisTile] = {s : grid[s]}
+		while not edge.is_empty():
+			var k :Vector2i= edge.keys()[0]
+			var curr := edge[k]
+			seen[k]=true
+			edge.erase(k)
+			var prop := curr.propagate_charge()
+			assert(prop != Connection.CHARGE.CLASH)
+			if prop == Connection.CHARGE.CLASH:
+				#TODO: what if clash?
+				game_lost.emit()
+				return true
+			for dir in curr.get_active_connections():
+				var nk := k+dir
+				if nk not in grid:
+					continue
+				if nk in edge:
+					continue
+				if nk in seen:
+					continue
+				edge[nk]=grid[nk]
+	return false
 
 
 signal piece_eaten

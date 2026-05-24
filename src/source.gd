@@ -1,8 +1,17 @@
 class_name Source
 extends Node2D
 
-func setup(grid_pos: Vector2i) -> void:
+@onready var tile : TetrisTile = $tile
+const CHARGE_COLORS : Array[Color] = [
+	Color.MAGENTA,
+	Color.CYAN,
+]
+
+var charge := 0
+
+func _ready() -> void:
+	tile.charge=charge
 	var dir := Vector2i.RIGHT
 	for i in range(4):
-		$tile.add_empty_conn(dir)
 		dir=Common.rotated_v2i(dir, Common.ROT.CCW)
+		tile.add_empty_conn(dir)

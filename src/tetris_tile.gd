@@ -5,6 +5,7 @@ const TILE_SIZE : int = 40
 const conn_scene := preload("res://src/connection.tscn")
 
 var debug_id = null
+var charge := 0
 
 var connections : Dictionary[Vector2i, Connection] = {}
 
@@ -71,6 +72,51 @@ func link_tile(other: TetrisTile, dir: Vector2i) -> void:
 func unlink_all_conns() -> void:
 	for c in connections:
 		connections[c].unlink_conn()
+
+func set_charge(ch: int) -> void:
+	charge=ch
+	if charge == 0:
+		$charge.self_modulate=Color.WHITE
+	else:
+		$charge.self_modulate=Source.CHARGE_COLORS[charge-1]
+
+func propagate_charge() -> Connection.CHARGE:
+	print(debug_id, " prop tile:")
+	if charge == 0:
+		for c in connections:
+			var conn := connections[c]
+			if conn.charge == 0:
+				continue
+			if charge == 0:
+				set_charge(conn.charge)
+				continue
+			if charge != conn.charge:
+				print(debug_id, " different incoming edges")
+				return Connection.CHARGE.CLASH
+		if charge == 0:
+			return Connection.CHARGE.NOP
+	# we got our charge
+	var ret := Connection.CHARGE.NOP
+	for c in connections:
+		var conn := connections[c]
+		if conn.charge == 0:
+			print(debug_id, " prop to ", c)
+			conn.set_charge(charge)
+			ret = Connection.CHARGE.PROP
+		elif conn.charge != charge:
+			print(debug_id, " prop to ", c, " clashez inherently, shouldn't happen")
+			return Connection.CHARGE.CLASH
+		if conn.propagate_charge() == Connection.CHARGE.CLASH:
+			print(debug_id, " prop to ", c, " clashed")
+			return Connection.CHARGE.CLASH
+	return ret
+
+func get_active_connections() -> Array[Vector2i]:
+	var ret : Array[Vector2i] = []
+	for c in connections:
+		if connections[c].link != null:
+			ret.append(c)
+	return ret
 
 func _exit_tree() -> void:
 	unlink_all_conns()

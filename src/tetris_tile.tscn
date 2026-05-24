@@ -12,3 +12,6 @@ centered = false
 
 [node name="conns" type="Node2D" parent="." unique_id=375616889]
 position = Vector2(20, 20)
+
+[node name="charge" type="Sprite2D" parent="." unique_id=448422161]
+position = Vector2(20, 20)

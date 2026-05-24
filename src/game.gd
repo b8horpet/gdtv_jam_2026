@@ -1,10 +1,16 @@
 class_name Game
 extends Control
 
+const src_scene := preload("res://src/source.tscn")
+
+@onready var playfield : PlayField = $PlayField
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	$PlayField.piece_eaten.connect(_on_piece_eaten)
-	$PlayField.game_lost.connect(_on_game_lost)
+	playfield.piece_eaten.connect(_on_piece_eaten)
+	playfield.game_lost.connect(_on_game_lost)
+	playfield.path_eliminated.connect(_on_sources_connected)
+	_on_sources_connected()
 	_on_piece_eaten()
 
 
@@ -15,7 +21,13 @@ func _process(delta: float) -> void:
 func _on_piece_eaten() -> void:
 	var piece = TetrisPiece.from_letter(TetrisPiece.SHAPE_INDICES.keys().pick_random())
 	#var piece = TetrisPiece.from_letter("L")
-	$PlayField.add_piece(piece)
+	playfield.add_piece(piece)
+
+func _on_sources_connected() -> void:
+	for i in range(2):
+		var src : Source = src_scene.instantiate()
+		src.charge=i+1
+		playfield.add_source(src)
 
 func _on_game_lost() -> void:
 	print("GAME LOST")
