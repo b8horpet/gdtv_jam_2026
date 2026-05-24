@@ -219,7 +219,6 @@ func remove_elim_and_fixup(elim: Dictionary[int, Array]) -> void:
 			t.queue_free()
 			grid.erase(k)
 			shift_grid_down(k)
-	propagate_charges()
 
 func shift_grid_down(k: Vector2i) -> void:
 	assert(k not in grid)
@@ -233,8 +232,11 @@ func shift_grid_down(k: Vector2i) -> void:
 			t.position+=DOWNSTEP
 
 func fixup_grid_conns() -> void:
+	clear_charges(a)
 	for tg in grid:
 		fixup_tile_conns(grid[tg], tg)
+	propagate_charges()
+
 
 func fixup_tile_conns(tile: TetrisTile, tg: Vector2i) -> void:
 	assert(tg in grid)
@@ -312,6 +314,11 @@ func propagate_charges() -> bool:
 				edge[nk]=grid[nk]
 	return false
 
+func clear_charges() -> void:
+	for t in grid:
+		if t in sources:
+			continue
+		grid[t].set_charge(0,true)
 
 signal piece_eaten
 signal row_eliminated

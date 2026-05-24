@@ -73,8 +73,11 @@ func unlink_all_conns() -> void:
 	for c in connections:
 		connections[c].unlink_conn()
 
-func set_charge(ch: int) -> void:
+func set_charge(ch: int, force: bool = false) -> void:
 	charge=ch
+	if force:
+		for c in connections:
+			connections[c].set_charge(ch)
 	if charge == 0:
 		$charge.self_modulate=Color.WHITE
 	else:
