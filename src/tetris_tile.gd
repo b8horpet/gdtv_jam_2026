@@ -30,7 +30,6 @@ func add_empty_conn(dir: Vector2i) -> void:
 	var cs: Connection = conn_scene.instantiate()
 	cs.setup(self, dir_f)
 	connections[dir_f]=cs
-	(cs.get_node("img") as Sprite2D).self_modulate=Color.DARK_GRAY
 	$conns.add_child(cs)
 
 func create_link_tile(other: TetrisTile) -> void:
@@ -56,7 +55,7 @@ func create_link_tile(other: TetrisTile) -> void:
 		cs.setup(self, diff_i)
 		connections[diff_i] = cs
 		other.create_link_tile(self)
-		cs.link=other.connections[-diff_i]
+		cs.link_conn(other.connections[-diff_i])
 		$conns.add_child(cs)
 
 func link_tile(other: TetrisTile, dir: Vector2i) -> void:
@@ -67,10 +66,14 @@ func link_tile(other: TetrisTile, dir: Vector2i) -> void:
 	var c2 := other.connections[-dir]
 	assert(c1.link == null)
 	assert(c2.link == null)
-	c1.link=c2
-	c2.link=c1
-	for c in [c1,c2]:
-		(c.get_node("img") as Sprite2D).self_modulate=Color.WHITE
+	c1.link_conn(c2)
+
+func unlink_all_conns() -> void:
+	for c in connections:
+		connections[c].unlink_conn()
+
+func _exit_tree() -> void:
+	unlink_all_conns()
 
 static func tileflip(tilepos: Vector2i) -> Vector2i:
 	return Vector2i(tilepos.x,-tilepos.y)

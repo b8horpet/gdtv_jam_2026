@@ -135,45 +135,32 @@ func eat_piece() -> void:
 		tile.position = grid2pos(tg)
 		print_debug(t, tg, tile.position)
 		self.grid[tg]=tile
-		print("check ", tg)
-		var probe_dir := Vector2i.RIGHT
-		for i in range(4):
-			probe_dir = Common.rotated_v2i(probe_dir, Common.ROT.CCW)
-			if probe_dir not in tile.connections:
-				print(probe_dir, " no conn")
-				continue
-			if tile.connections[probe_dir].link != null:
-				print(probe_dir, " already conn")
-				continue
-			var probe_t := tg + probe_dir
-			if probe_t not in grid:
-				print(probe_dir, " no tile")
-				continue
-			var probe_tile := grid[probe_t]
-			#TODO link only if there is a possible connection
-			if -probe_dir not in probe_tile.connections:
-				print(probe_dir, " no rev conn")
-				continue
-			if probe_tile.connections[-probe_dir].link != null:
-				print(probe_dir, " already rev conn")
-				continue
-			tile.link_tile(probe_tile, probe_dir)
+		fixup_tile_conns(tile, tg)
 		self.add_child(tile)
 	piece=null
-	check_elimination()
-	print(max_h)
+	if check_elimination():
+		var min_h := -1
+		for c in range(WIDTH):
+			for r in range(max_h,min_h,-1):
+				if Vector2i(c,r) in grid:
+					min_h=maxi(min_h,r)
+					break
+		max_h=min_h
+		fixup_grid_conns()
+		pass
+	print("max_h=",max_h)
 	if max_h >= HEIGHT-1:
-		#TODO check if it is still above after elim!
 		game_lost.emit()
 		return
 	piece_eaten.emit()
 
 func check_elimination() -> bool:
+	var elim := false
 	if check_path_elimination():
-		return true
+		elim = true
 	if check_row_elimination():
-		return true
-	return false
+		elim = true
+	return elim
 
 func check_path_elimination() -> bool:
 	return false
@@ -210,10 +197,12 @@ func remove_elim_and_fixup(elim: Dictionary[int, Array]) -> void:
 		for c in cs:
 			#grid[Vector2i(c,r)].get_node("background").self_modulate=Color.RED
 			var k := Vector2i(c,r)
-			grid[k].queue_free()
+			var t := grid[k]
+			t.unlink_all_conns()
+			remove_child(t)
+			t.queue_free()
 			grid.erase(k)
 			shift_grid_down(k)
-
 
 func shift_grid_down(k: Vector2i) -> void:
 	assert(k not in grid)
@@ -225,7 +214,36 @@ func shift_grid_down(k: Vector2i) -> void:
 			grid[kcurr]=t
 			grid.erase(kup)
 			t.position+=DOWNSTEP
-			
+
+func fixup_grid_conns() -> void:
+	for tg in grid:
+		fixup_tile_conns(grid[tg], tg)
+
+func fixup_tile_conns(tile: TetrisTile, tg: Vector2i) -> void:
+	assert(tg in grid)
+	assert(grid[tg] == tile)
+	print("fixup ", tg)
+	var probe_dir := Vector2i.RIGHT
+	for i in range(4):
+		probe_dir = Common.rotated_v2i(probe_dir, Common.ROT.CCW)
+		if probe_dir not in tile.connections:
+			print(probe_dir, " no conn")
+			continue
+		if tile.connections[probe_dir].link != null:
+			print(probe_dir, " already conn")
+			continue
+		var probe_t := tg + probe_dir
+		if probe_t not in grid:
+			print(probe_dir, " no tile")
+			continue
+		var probe_tile := grid[probe_t]
+		if -probe_dir not in probe_tile.connections:
+			print(probe_dir, " no rev conn")
+			continue
+		if probe_tile.connections[-probe_dir].link != null:
+			print(probe_dir, " already rev conn")
+			continue
+		tile.link_tile(probe_tile, probe_dir)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey:
