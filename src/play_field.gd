@@ -12,10 +12,10 @@ const RIGHTSTEP := Vector2(TILESIZE,0)
 const LEFTSTEP := Vector2(-TILESIZE,0)
 
 # game speed
-var descent_speed := 0.2
+var descent_speed := 0.5
 var descent_time := descent_speed
-var input_speed := 0.05
-var input_time := input_speed
+var move_speed := 0.1
+var move_time := move_speed
 
 #game difficulty
 var source_row := 0
@@ -24,9 +24,6 @@ var source_row := 0
 var grid : Dictionary[Vector2i, TetrisTile]
 var piece : TetrisPiece
 var sources : Dictionary[Vector2i,Source] = {}
-
-# input
-var current_actions : Dictionary[KeyMap.Action, int] = {}
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -39,28 +36,39 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	if input_time > 0:
-		input_time-=delta
-	if input_time <= 0:
-		if not current_actions.is_empty():
-			input_time=input_speed
-		var move_x: int = 0
-		var rot_ccw: int = 0
-		for act in current_actions:
-			match act:
-				KeyMap.Action.MoveLeft:
-					move_x-=1
-				KeyMap.Action.MoveRight:
-					move_x+=1
-				KeyMap.Action.RotateCW:
-					rot_ccw-=1
-				KeyMap.Action.RotateCCW:
-					rot_ccw+=1
-		#current_actions={}
-		if move_x != 0:
-			try_movement(move_x)
-		if rot_ccw != 0:
-			try_rotation(rot_ccw as Common.ROT)
+	var move_x := 0
+	var rot_ccw := 0
+	var drop := false
+	var can_move := false
+
+	if move_time > 0:
+		move_time -= delta
+	if move_time <= 0:
+		can_move=true
+
+	if Input.is_action_pressed("move_left"):
+		if can_move:
+			move_x-=1
+			move_time=move_speed
+	if Input.is_action_pressed("move_right"):
+		if can_move:
+			move_x+=1
+			move_time=move_speed
+	if Input.is_action_just_pressed("turn_cw"):
+		rot_ccw-=1
+	if Input.is_action_just_pressed("turn_ccw"):
+		rot_ccw+=1
+	if Input.is_action_just_pressed("drop_piece"):
+		drop=true
+	
+	if move_x != 0:
+		try_movement(move_x)
+	if rot_ccw != 0:
+		try_rotation(rot_ccw as Common.ROT)
+	if drop:
+		while not movedown_piece():
+			pass
+		return
 	descent_time -= delta
 	if descent_time <= 0:
 		descent_time += descent_speed
@@ -72,13 +80,16 @@ func add_piece(_piece: TetrisPiece) -> void:
 	#spawn_row-=3
 	self.add_child(piece)
 
-func movedown_piece() -> void:
+func movedown_piece() -> bool:
 	if piece == null:
-		return
+		return false
 	if self.piece_collides(piece, Vector2i(0,-1)):
+		descent_time=descent_speed
 		eat_piece()
+		return true
 	else:
 		piece.position += DOWNSTEP
+		return false
 
 func try_rotation(dir: Common.ROT) -> bool:
 	if piece == null:
@@ -275,18 +286,6 @@ func fixup_tile_conns(tile: TetrisTile, tg: Vector2i) -> void:
 			print(probe_dir, " already rev conn")
 			continue
 		tile.link_tile(probe_tile, probe_dir)
-
-
-func _input(event: InputEvent) -> void:
-	if event is InputEventKey:
-		var key := (event as InputEventKey).physical_keycode
-		print_debug(key)
-		if key in KEYMAP.key2action:
-			var act := KEYMAP.key2action[key]
-			if event.is_pressed():
-				current_actions[act]=1
-			else:
-				current_actions.erase(act)
 
 func add_source(src: Source) -> void:
 	#TODO: add src.tile grid?
