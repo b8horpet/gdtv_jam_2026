@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://6shw00qoamtm"]
+
+[ext_resource type="Script" uid="uid://dqixv0pl3gevt" path="res://src/preview.gd" id="1_nh6ne"]
+
+[node name="Preview" type="VBoxContainer" unique_id=1792378908]
+custom_minimum_size = Vector2(140, 250)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_nh6ne")
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=214947106]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CenterContainer" unique_id=1466713091]
+layout_mode = 2
+text = "NEXT"
+
+[node name="center" type="CenterContainer" parent="." unique_id=1997500398]
+layout_mode = 2

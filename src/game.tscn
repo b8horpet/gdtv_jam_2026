@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" uid="uid://d1b5rk6ynx510" path="res://src/game.gd" id="1_7uq6d"]
 [ext_resource type="PackedScene" uid="uid://deyrept4u5ulo" path="res://src/play_field.tscn" id="2_3msxb"]
+[ext_resource type="PackedScene" uid="uid://6shw00qoamtm" path="res://src/preview.tscn" id="3_xq6wo"]
+[ext_resource type="PackedScene" uid="uid://7bgjc4n0o5f7" path="res://src/score.tscn" id="4_kc8ui"]
+[ext_resource type="PackedScene" uid="uid://dq6u7h4fbrn1e" path="res://src/game_over.tscn" id="5_bs6l1"]
 
 [node name="Game" type="Control" unique_id=1469500525]
 layout_mode = 3
@@ -17,3 +20,40 @@ grow_vertical = 2
 script = ExtResource("1_7uq6d")
 
 [node name="PlayField" parent="." unique_id=2047218872 instance=ExtResource("2_3msxb")]
+position = Vector2(-30, 80)
+
+[node name="Preview" parent="." unique_id=10513563 instance=ExtResource("3_xq6wo")]
+custom_minimum_size = Vector2(100, 250)
+layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 170.0
+offset_top = -320.0
+offset_right = 270.0
+offset_bottom = -70.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="Score" parent="." unique_id=579829125 instance=ExtResource("4_kc8ui")]
+custom_minimum_size = Vector2(500, 100)
+layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = -250.0
+offset_top = -460.0
+offset_right = 250.0
+offset_bottom = -360.0
+grow_horizontal = 1
+grow_vertical = 1
+
+[node name="GameOver" parent="." unique_id=1093863253 instance=ExtResource("5_bs6l1")]
+visible = false
+layout_mode = 0
+anchors_preset = 0
+anchor_right = 0.0
+anchor_bottom = 0.0
+grow_horizontal = 1
+grow_vertical = 1
+use_top_left = true

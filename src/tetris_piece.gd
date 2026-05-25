@@ -65,6 +65,17 @@ const SHAPE_INDICES : Dictionary[String, int] = {
 	'O': 6,
 }
 
+const SPAWN_OFFSET : Dictionary[String, Vector2i] = {
+	'I': Vector2i(0,0),
+	'L': Vector2i(0,0),
+	'J': Vector2i(0,0),
+	'S': Vector2i(0,0),
+	'Z': Vector2i(0,0),
+	'T': Vector2i(0,0),
+	'O': Vector2i(1,0),
+}
+
+
 const COLOR_MAP : Dictionary[String, Color] = {
 	'I': Color.CYAN,
 	'L': Color.DARK_ORANGE,

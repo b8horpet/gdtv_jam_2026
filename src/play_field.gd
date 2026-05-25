@@ -37,6 +37,8 @@ func _ready() -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
+	if Input.is_action_just_pressed("restart_game"):
+		game_restart.emit()
 	var move_x := 0
 	var rot_ccw := 0
 	var drop := false
@@ -75,9 +77,9 @@ func _process(delta: float) -> void:
 		descent_time += descent_speed
 		movedown_piece()
 
-func add_piece(_piece: TetrisPiece) -> void:
+func add_piece(_piece: TetrisPiece, spawn_offset := Vector2i()) -> void:
 	piece = _piece
-	piece.position=grid2pos(Vector2i(3, spawn_row))
+	piece.position=grid2pos(Vector2i(3, spawn_row)+spawn_offset)
 	#spawn_row-=3
 	self.add_child(piece)
 
@@ -208,9 +210,10 @@ func check_path_elimination() -> bool:
 		if p.y not in elims:
 			elims[p.y]=[]
 		elims[p.y].append(p.x)
+	var num := path.size()-2
 	remove_elim_and_fixup(elims)
 	#TODO add params?
-	path_eliminated.emit()
+	path_eliminated.emit(num)
 	return true
 
 func check_row_elimination() -> bool:
@@ -231,7 +234,7 @@ func check_row_elimination() -> bool:
 		for col in range(WIDTH):
 			elims[row].append(col)
 	remove_elim_and_fixup(elims)
-	row_eliminated.emit(elim_rows)
+	row_eliminated.emit(elim_rows.size())
 	return true
 
 func remove_elim_and_fixup(elim: Dictionary[int, Array]) -> void:
@@ -364,3 +367,4 @@ signal piece_eaten
 signal row_eliminated
 signal path_eliminated
 signal game_lost
+signal game_restart
