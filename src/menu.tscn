@@ -62,4 +62,5 @@ text = "EXIT
 
 [connection signal="pressed" from="CenterContainer/VBoxContainer/Start" to="." method="_on_start"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/Tutorial" to="." method="_on_tutorial"]
+[connection signal="pressed" from="CenterContainer/VBoxContainer/Options" to="." method="_on_options"]
 [connection signal="pressed" from="CenterContainer/VBoxContainer/Exit" to="." method="_on_exit"]

@@ -14,3 +14,6 @@ func _on_tutorial() -> void:
 	var the_game := game_scene.instantiate()
 	(the_game as Game).tutorial = Tutorial.new()
 	get_tree().change_scene_to_node(the_game)
+
+func _on_options() -> void:
+	get_tree().change_scene_to_file("res://src/options.tscn")
