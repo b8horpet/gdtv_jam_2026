@@ -4,6 +4,7 @@ extends Control
 const src_scene := preload("res://src/source.tscn")
 
 @onready var playfield : PlayField = $PlayField
+var bag : Array[String] = []
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -19,7 +20,10 @@ func _process(delta: float) -> void:
 	pass
 
 func _on_piece_eaten() -> void:
-	var piece = TetrisPiece.from_letter(TetrisPiece.SHAPE_INDICES.keys().pick_random())
+	if bag.is_empty():
+		bag.append_array(TetrisPiece.SHAPE_INDICES.keys())
+		bag.shuffle()
+	var piece = TetrisPiece.from_letter(bag.pop_back())
 	#var piece = TetrisPiece.from_letter("O")
 	playfield.add_piece(piece)
 

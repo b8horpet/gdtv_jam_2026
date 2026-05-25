@@ -82,7 +82,7 @@ func add_piece(_piece: TetrisPiece) -> void:
 
 func movedown_piece() -> bool:
 	if piece == null:
-		return false
+		return true
 	if self.piece_collides(piece, Vector2i(0,-1)):
 		descent_time=descent_speed
 		eat_piece()
@@ -161,20 +161,23 @@ func eat_piece() -> void:
 		fixup_tile_conns(tile, tg)
 		self.add_child(tile)
 	piece=null
-	while check_elimination():
-		var min_h := -1
-		for c in range(WIDTH):
-			for r in range(max_h,min_h,-1):
-				if Vector2i(c,r) in grid:
-					min_h=maxi(min_h,r)
-					break
-		max_h=min_h
-		fixup_grid_conns()
+	resolve_board()
+	var min_h := -1
+	for c in range(WIDTH):
+		for r in range(max_h,min_h,-1):
+			if Vector2i(c,r) in grid:
+				min_h=maxi(min_h,r)
+				break
+	max_h=min_h
 	print("max_h=",max_h)
 	if max_h >= HEIGHT-1:
 		game_lost.emit()
 		return
 	piece_eaten.emit()
+
+func resolve_board() -> void:
+	while check_elimination():
+		fixup_grid_conns()
 
 func check_elimination() -> bool:
 	var elim := false
@@ -244,6 +247,7 @@ func remove_elim_and_fixup(elim: Dictionary[int, Array]) -> void:
 			t.queue_free()
 			grid.erase(k)
 			shift_grid_down(k)
+	fixup_grid_conns()
 
 func shift_grid_down(k: Vector2i) -> void:
 	assert(k not in grid)
@@ -252,9 +256,11 @@ func shift_grid_down(k: Vector2i) -> void:
 		var kcurr := Vector2i(k.x,up-1)
 		if kup in grid:
 			var t := grid[kup]
+			t.unlink_all_conns()
 			grid[kcurr]=t
 			grid.erase(kup)
 			t.position+=DOWNSTEP
+			t.debug_id=kcurr
 
 func fixup_grid_conns() -> void:
 	clear_charges()
@@ -296,7 +302,8 @@ func add_source(src: Source) -> void:
 			src.position=grid2pos(posi)
 			self.add_child(src)
 			grid[posi]=src.tile
-			propagate_charges()
+			src.tile.debug_id=posi
+			resolve_board()
 			return
 
 func propagate_charges() -> bool:
@@ -341,7 +348,8 @@ func get_path_between(src: Vector2i, target: Vector2i) -> Array[Vector2i]:
 		astar.add_point(idx, t as Vector2)
 		idx+=1
 	for t in grid:
-		var conns := grid[t].get_active_connections()
+		var tile := grid[t]
+		var conns := tile.get_active_connections()
 		for c in conns:
 			astar.connect_points(idlut[t], idlut[t+c])
 	var ret : Array[Vector2i] = []
