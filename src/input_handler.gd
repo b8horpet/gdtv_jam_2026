@@ -6,6 +6,13 @@ class InputState:
 	var move_x := 0
 	var rot_ccw := 0
 	var drop := false
+	func clone() -> InputState:
+		var ret := InputState.new()
+		ret.restart = self.restart
+		ret.move_x = self.move_x
+		ret.rot_ccw = self.rot_ccw
+		ret.drop = self.drop
+		return ret
 
 var move_speed := 0.1
 var move_time := 0.0

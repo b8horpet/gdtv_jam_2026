@@ -6,7 +6,7 @@ const src_scene := preload("res://src/source.tscn")
 @onready var playfield : PlayField = $PlayField
 var bag : Array[String] = []
 
-var tutorial = null
+var tutorial : Tutorial = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -20,9 +20,7 @@ func _ready() -> void:
 		_on_piece_eaten()
 		return
 	print("TUTORIAL MODE")
-	tutorial.connect_signals(playfield)
-	add_child(tutorial)
-
+	tutorial.set_game(self)
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:

@@ -9,3 +9,8 @@ func _on_start() -> void:
 
 func _on_exit() -> void:
 	get_tree().quit()
+
+func _on_tutorial() -> void:
+	var the_game := game_scene.instantiate()
+	(the_game as Game).tutorial = Tutorial.new()
+	get_tree().change_scene_to_node(the_game)
