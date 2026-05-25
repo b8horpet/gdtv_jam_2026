@@ -34,7 +34,7 @@ func _on_piece_eaten() -> void:
 
 func _on_sources_connected(num: int) -> void:
 	if num >= 10:
-		$Score.add_score((((num-10)**2)+10)*100)
+		$Score.add_score((((num-10)**2)+10)*100*playfield.source_row)
 	for i in range(2):
 		var src : Source = src_scene.instantiate()
 		src.charge=i+1
@@ -55,4 +55,4 @@ func _on_game_restart() -> void:
 
 func _on_rows_cleared(num: int) -> void:
 	if num > 0:
-		$Score.add_score((((num-1)**2)+1)*10)
+		$Score.add_score(((num**2))*10)
