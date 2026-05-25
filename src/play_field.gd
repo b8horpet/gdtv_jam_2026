@@ -7,6 +7,7 @@ const TILESIZE := 40
 const WIDTH := 10
 const HEIGHT := 20
 const TOPLEFT := Vector2(WIDTH,HEIGHT) * (-TILESIZE/2.0)
+const UPSTEP := Vector2(0,-TILESIZE)
 const DOWNSTEP := Vector2(0,TILESIZE)
 const RIGHTSTEP := Vector2(TILESIZE,0)
 const LEFTSTEP := Vector2(-TILESIZE,0)
@@ -96,11 +97,13 @@ func try_rotation(dir: Common.ROT) -> bool:
 		return false
 	var shape := piece.get_shape()
 	var pos := pos2grid(piece.position)
-	var offset := Vector2i(0,0) # todo wallkick table!
 	shape.rotate_dir(dir)
-	if not shape_collides(shape, pos+offset):
-		piece.rotate_dir(dir)
-		return true
+	var kick_table = piece.kick[piece.rot_state][Common.rot2index(dir)]
+	for offset in kick_table:
+		if not shape_collides(shape, pos+offset):
+			piece.rotate_dir(dir)
+			piece.move_grid(RIGHTSTEP*offset.x + UPSTEP*offset.y)
+			return true
 	return false
 
 func try_movement(dir_x: int) -> bool:

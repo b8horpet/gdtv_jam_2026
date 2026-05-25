@@ -38,6 +38,8 @@ class TetrisShape:
 
 var tiles : Dictionary[Vector2i, TetrisTile] = {}
 var rot_point : Vector2
+var rot_state := 0
+var kick : Array[Array]
 
 static var SHAPES : Array[TetrisShape] = [
 	TetrisShape.from_dirs(Vector2i.RIGHT, Vector2i.RIGHT, Vector2i.RIGHT, Vector2(1.5, 0.5)), # I
@@ -73,15 +75,82 @@ const COLOR_MAP : Dictionary[String, Color] = {
 	'O': Color.YELLOW,
 }
 
+# wallkick layout:
+#[state][rot][test]
+const WALLKICK_BASIC : Array[Array] = [
+	[ # original
+		[Vector2i( 0, 0), Vector2i(-1, 0), Vector2i(-1,+1), Vector2i( 0,-2), Vector2i(-1,-2)], # CW / O->R
+		[Vector2i( 0, 0), Vector2i(+1, 0), Vector2i(+1,+1), Vector2i( 0,-2), Vector2i(+1,-2)], # CCW / O->L
+	],
+	[ # after CW
+		[Vector2i( 0, 0), Vector2i(+1, 0), Vector2i(+1,-1), Vector2i( 0,+2), Vector2i(+1,+2)], # CW / R->2
+		[Vector2i( 0, 0), Vector2i(+1, 0), Vector2i(+1,-1), Vector2i( 0,+2), Vector2i(+1,+2)], # CCW / R->O
+	],
+	[ # after 2CW
+		[Vector2i( 0, 0), Vector2i(+1, 0), Vector2i(+1,+1), Vector2i( 0,-2), Vector2i(+1,-2)], # CW / 2->L
+		[Vector2i( 0, 0), Vector2i(-1, 0), Vector2i(-1,+1), Vector2i( 0,-2), Vector2i(-1,-2)], # CCW / 2->R
+	],
+	[ # after 3 CW == CCW
+		[Vector2i( 0, 0), Vector2i(-1, 0), Vector2i(-1,-1), Vector2i( 0,+2), Vector2i(-1,+2)], # CW / L->O
+		[Vector2i( 0, 0), Vector2i(-1, 0), Vector2i(-1,-1), Vector2i( 0,+2), Vector2i(-1,+2)], # CCW / L->2
+	],
+]
+const WALLKICK_LINE : Array[Array] = [
+	[ # original
+		[Vector2i( 0, 0), Vector2i(-2, 0), Vector2i(+1, 0), Vector2i(-1,-1), Vector2i(+1,+2)], # CW / O->R
+		[Vector2i( 0, 0), Vector2i(-1, 0), Vector2i(+2, 0), Vector2i(-1,+2), Vector2i(+2,-1)], # CCW / O->L
+	],
+	[ # after CW
+		[Vector2i( 0, 0), Vector2i(-1, 0), Vector2i(+2, 0), Vector2i(-1,+2), Vector2i(+2,-1)], # CW / R->2
+		[Vector2i( 0, 0), Vector2i(+2, 0), Vector2i(-1, 0), Vector2i(+2,+1), Vector2i(-1,-2)], # CCW / R->O
+	],
+	[ # after 2CW
+		[Vector2i( 0, 0), Vector2i(+2, 0), Vector2i(-1, 0), Vector2i(+2,+1), Vector2i(-1,-2)], # CW / 2->L
+		[Vector2i( 0, 0), Vector2i(+1, 0), Vector2i(-2, 0), Vector2i(+1,-2), Vector2i(-2,+1)], # CCW / 2->R
+	],
+	[ # after 3 CW == CCW
+		[Vector2i( 0, 0), Vector2i(+1, 0), Vector2i(-2, 0), Vector2i(+1,-2), Vector2i(-2,+1)], # CW / L->O
+		[Vector2i( 0, 0), Vector2i(-2, 0), Vector2i(+1, 0), Vector2i(-2,-1), Vector2i(+1,+2)], # CCW / L->2
+	],
+]
+const WALLKICK_SQUARE : Array[Array] = [
+	[ # original
+		[Vector2i( 0, 0)], # CW / O->R
+		[Vector2i( 0, 0)], # CCW / O->L
+	],
+	[ # after CW
+		[Vector2i( 0, 0)], # CW / R->2
+		[Vector2i( 0, 0)], # CCW / R->O
+	],
+	[ # after 2CW
+		[Vector2i( 0, 0)], # CW / 2->L
+		[Vector2i( 0, 0)], # CCW / 2->R
+	],
+	[ # after 3 CW == CCW
+		[Vector2i( 0, 0)], # CW / L->O
+		[Vector2i( 0, 0)], # CCW / L->2
+	],
+]
+
+const WALLKICK : Dictionary[String, Array] = {
+	'I': WALLKICK_LINE,
+	'L': WALLKICK_BASIC,
+	'J': WALLKICK_BASIC,
+	'S': WALLKICK_BASIC,
+	'Z': WALLKICK_BASIC,
+	'T': WALLKICK_BASIC,
+	'O': WALLKICK_SQUARE,
+}
+
 static func from_letter(letter: String) -> TetrisPiece:
 	assert(letter in SHAPE_INDICES)
 	var shapeIdx := SHAPE_INDICES[letter]
 	assert(shapeIdx >= 0 and shapeIdx < SHAPES.size())
 	print_debug("TetrisPiece ", letter, " init")
 	var shape = SHAPES[shapeIdx]
-	return TetrisPiece.new(shape, COLOR_MAP[letter])
+	return TetrisPiece.new(shape, WALLKICK[letter], COLOR_MAP[letter])
 
-func _init(shape: TetrisShape, color: Color = Color.WHITE) -> void:
+func _init(shape: TetrisShape, wk: Array[Array], color: Color = Color.WHITE) -> void:
 	var prev_t : TetrisTile = null
 	for t in shape.tiles:
 		var tile : TetrisTile = tile_scene.instantiate()
@@ -94,6 +163,7 @@ func _init(shape: TetrisShape, color: Color = Color.WHITE) -> void:
 		self.add_child(tile)
 		prev_t = tile
 	self.rot_point = shape.rot_point
+	self.kick=wk
 	assert(tiles.size() == 4)
 	if not GAMECFG.tile_connections_fromprev:
 		connect_piece_tiles()
@@ -144,6 +214,7 @@ func rotate_dir(dir: Common.ROT) -> void:
 		new_tiles[t_r] = tile
 		tile.rotate_dir(dir)
 	self.tiles=new_tiles
+	self.rot_state = (rot_state - dir + 4) % 4
 	self.fix_tiles()
 
 func get_shape() -> TetrisShape:
