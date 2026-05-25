@@ -26,49 +26,30 @@ var grid : Dictionary[Vector2i, TetrisTile]
 var piece : TetrisPiece
 var sources : Dictionary[Vector2i,Source] = {}
 
+var input_handler = InputHandler.new()
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	add_child(input_handler)
 	grid = {}
 	piece = null
 	var imsize : Vector2 = $background.texture.get_size()
 	assert(imsize.x*2 == imsize.y)
 	$background.scale = Vector2.ONE * (400.0 / imsize.x)
-	$background.self_modulate=Color(Color.ROSY_BROWN.darkened(0.6), 0.7)
+	#$background.self_modulate=Color(Color.ROSY_BROWN.darkened(0.6), 0.7)
+	$background.self_modulate=Color.BLACK
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	if Input.is_action_just_pressed("restart_game"):
+	var input : InputHandler.InputState = input_handler.get_input_state()
+	if input.restart:
 		game_restart.emit()
-	var move_x := 0
-	var rot_ccw := 0
-	var drop := false
-	var can_move := false
-
-	if move_time > 0:
-		move_time -= delta
-	if move_time <= 0:
-		can_move=true
-
-	if Input.is_action_pressed("move_left"):
-		if can_move:
-			move_x-=1
-			move_time=move_speed
-	if Input.is_action_pressed("move_right"):
-		if can_move:
-			move_x+=1
-			move_time=move_speed
-	if Input.is_action_just_pressed("turn_cw"):
-		rot_ccw-=1
-	if Input.is_action_just_pressed("turn_ccw"):
-		rot_ccw+=1
-	if Input.is_action_just_pressed("drop_piece"):
-		drop=true
 	
-	if move_x != 0:
-		try_movement(move_x)
-	if rot_ccw != 0:
-		try_rotation(rot_ccw as Common.ROT)
-	if drop:
+	if input.move_x != 0:
+		try_movement(input.move_x)
+	if input.rot_ccw != 0:
+		try_rotation(input.rot_ccw as Common.ROT)
+	if input.drop:
 		while not movedown_piece():
 			pass
 		return

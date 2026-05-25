@@ -6,20 +6,29 @@ const src_scene := preload("res://src/source.tscn")
 @onready var playfield : PlayField = $PlayField
 var bag : Array[String] = []
 
+var tutorial = null
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
-	playfield.game_lost.connect(_on_game_lost)
-	playfield.game_restart.connect(_on_game_restart)
-	playfield.piece_eaten.connect(_on_piece_eaten)
-	playfield.path_eliminated.connect(_on_sources_connected)
-	playfield.row_eliminated.connect(_on_rows_cleared)
-	_on_sources_connected(0)
-	_on_piece_eaten()
+	if tutorial == null:
+		playfield.game_lost.connect(_on_game_lost)
+		playfield.game_restart.connect(_on_game_restart)
+		playfield.piece_eaten.connect(_on_piece_eaten)
+		playfield.path_eliminated.connect(_on_sources_connected)
+		playfield.row_eliminated.connect(_on_rows_cleared)
+		_on_sources_connected(0)
+		_on_piece_eaten()
+		return
+	print("TUTORIAL MODE")
+	tutorial.connect_signals(playfield)
+	add_child(tutorial)
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
-	pass
+	if Input.is_action_just_released("ui_cancel"):
+		get_tree().change_scene_to_file("res://src/menu.tscn")
+
 
 func _on_piece_eaten() -> void:
 	if bag.size() < 2:
